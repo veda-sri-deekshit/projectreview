@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Student Mental Health Support Platform</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body { font-family: 'Montserrat', Arial, sans-serif; background: #eaf6fb; margin: 0; }
+    .container { max-width: 1000px; margin: 40px auto; background: #fff; padding: 36px 24px; border-radius: 18px; box-shadow: 0 8px 24px #bee1ec; }
+    .header { text-align: center; padding: 22px; background: #50b7e7; color: #fff; border-radius: 18px 18px 0 0; }
+    h1, h2, h3 { margin-bottom: 10px; }
+    .loginbox { max-width:350px; margin: 43px auto 18px auto; background: #f4fafd; padding: 30px 32px; border-radius:13px;  box-shadow:0 6px 24px #deeef6;}
+    .loginbox label { display: block; margin-top: 18px; margin-bottom: 7px; font-size: 15px; }
+    .loginbox input { width: 100%; padding: 11px; border-radius:7px; border: 1px solid #aad2e8; margin-bottom: 6px;}
+    .login-btn { width: 100%; background: #56cc99; color: #fff; border: none; padding: 14px; border-radius:8px; font-size: 18px; cursor: pointer; margin-top: 20px;}
+    .roles { margin: 20px 0 8px 0; text-align: center; }
+    .role-btn { padding: 14px 30px; margin: 7px 12px; font-size: 17px; border: none; border-radius: 8px; background: #50b7e7; color: #fff; cursor: pointer;}
+    .dashboard { margin-top: 36px; }
+    .nav { background: #f3f9fd; display: flex; gap: 8px; padding: 16px 24px; border-radius: 12px; margin-bottom: 2rem; }
+    .nav-btn { border: none; background: #50b7e7; color: #fff; border-radius: 7px; padding: 10px 17px; margin-right: 12px; cursor: pointer; }
+    .nav-btn.active { background: #56cc99; }
+    .features, .benefits { display: flex; gap: 30px; flex-wrap: wrap; margin: 22px 0;}
+    .feature-box, .benefit-box { background: #f4fafd; border-radius: 12px; padding: 22px; flex: 1; box-shadow: 0 4px 14px #d7e9f7; min-width: 210px;}
+    ul { text-align: left;}
+    .logout { margin: 36px auto 12px auto; display: block; background: #50b7e7; color: #fff; border: none; border-radius: 8px; padding: 13px 28px; font-size: 17px; cursor: pointer;}
+    .hello { font-size: 18px; color: #329d6f; margin-bottom: 16px; font-weight:500;}
+    footer { margin-top: 48px; padding: 18px; text-align: center; background: #d7e9f7; color: #444; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>Student Mental Health Support Platform</h1>
+      <h4>Virtual Therapy | Counseling | Support Groups | Resources</h4>
+    </div>
+    <div id="app"></div>
+  </div>
+  <footer>Demo Prototype | Feedback Welcome</footer>
+  <script>
+    const app = document.getElementById('app');
+    let role = '';
+    let activeScreen = 'dashboard'; // dashboard, session, group, resource
+    let userName = '';
+    function renderLogin() {
+      app.innerHTML = `
+        <div class="loginbox">
+          <h3>Login as Student</h3>
+          <form onsubmit="event.preventDefault(); doLogin();">
+            <label>Name</label>
+            <input type="text" id="uname" required placeholder="Enter your name">
+            <label>Email</label>
+            <input type="email" id="uemail" required placeholder="Enter your email">
+            <label>Password</label>
+            <input type="password" id="upass" required placeholder="Enter password">
+            <button type="submit" class="login-btn">Login</button>
+          </form>
+          <div class="roles">
+            <span>Or login as:</span>
+            <button class="role-btn" onclick="setRole('admin')">Admin</button>
+          </div>
+        </div>
+      `;
+    }
+    function doLogin() {
+      userName = document.getElementById('uname').value;
+      role = "student";
+      activeScreen = 'dashboard';
+      renderMain();
+    }
+    function logout() {
+      role = '';
+      activeScreen = 'dashboard';
+      userName = '';
+      renderLogin();
+    }
+    function setRole(r) {
+      role = r;
+      userName = r === "admin" ? "Admin" : "";
+      activeScreen = 'dashboard';
+      renderMain();
+    }
+    function setScreen(screen) {
+      activeScreen = screen;
+      renderMain();
+    }
+    function renderNav() {
+      return `
+        <div class="nav">
+          <button class="nav-btn${activeScreen === 'dashboard' ? ' active' : ''}" onclick="setScreen('dashboard')">Dashboard</button>
+          <button class="nav-btn${activeScreen === 'session' ? ' active' : ''}" onclick="setScreen('session')">Therapy Sessions</button>
+          <button class="nav-btn${activeScreen === 'group' ? ' active' : ''}" onclick="setScreen('group')">Support Groups</button>
+          <button class="nav-btn${activeScreen === 'resource' ? ' active' : ''}" onclick="setScreen('resource')">Resources</button>
+        </div>
+      `;
+    }
+    function renderMain() {
+      app.innerHTML = renderNav() + `
+        <div class="dashboard">
+          ${activeScreen === 'dashboard' ? renderDashboard() : ""}
+          ${activeScreen === 'session' ? renderSessionScreen() : ""}
+          ${activeScreen === 'group' ? renderGroupScreen() : ""}
+          ${activeScreen === 'resource' ? renderResourceScreen() : ""}
+        </div>
+        <button class="logout" onclick="logout()">Logout</button>
+      `;
+    }
+    function renderDashboard() {
+      if (role === "admin") {
+        return `
+          <div class="hello">Hello, Admin!</div>
+          <h2>Admin Dashboard</h2>
+          <div class="features">
+            <div class="feature-box">
+              <h3>Manage Therapy Sessions</h3>
+              <ul>
+                <li>View, edit, assign therapists</li>
+                <li>Coordinate schedule</li>
+                <li>Action: <button onclick="alert('Example: Assign therapist')">Assign</button></li>
+              </ul>
+            </div>
+            <div class="feature-box">
+              <h3>Update Resources</h3>
+              <ul>
+                <li>Add articles/tools</li>
+                <li>Upload meditation guides</li>
+              </ul>
+            </div>
+            <div class="feature-box">
+              <h3>Monitor Usage & Feedback</h3>
+              <ul>
+                <li>View usage stats</li>
+                <li>Review feedback messages</li>
+              </ul>
+            </div>
+            <div class="feature-box">
+              <h3>Crisis Management</h3>
+              <ul>
+                <li>Handle emergency cases</li>
+                <li>Send alerts</li>
+              </ul>
+            </div>
+          </div>
+        `;
+      }
+      // Student Portal
+      return `
+        <div class="hello">Welcome, ${userName}!</div>
+        <h2>Student Portal</h2>
+        <div class="features">
+          <div class="feature-box">
+            <h3>Upcoming Therapy Sessions</h3>
+            <ul>
+              <li>Book new session</li>
+              <li>Join scheduled session</li>
+              <li>Date: <b>Friday, Oct 3rd, 4pm</b></li>
+              <li>Action: <button onclick="setScreen('session')">Book/Join</button></li>
+            </ul>
+          </div>
+          <div class="feature-box">
+            <h3>Support Groups</h3>
+            <ul>
+              <li>Peer group chat</li>
+              <li>Join/Request group</li>
+              <li>Action: <button onclick="setScreen('group')">Go to</button></li>
+            </ul>
+          </div>
+          <div class="feature-box">
+            <h3>Resource Library</h3>
+            <ul>
+              <li>Self-help articles</li>
+              <li>Assessment tools</li>
+              <li>Meditation exercises</li>
+              <li>Action: <button onclick="setScreen('resource')">View</button></li>
+            </ul>
+          </div>
+          <div class="feature-box">
+            <h3>Progress Tracker</h3>
+            <ul>
+              <li>Well-being: <b>85% improvement</b></li>
+              <li>Community: <b>1000+ members</b></li>
+              <li>Stigma: <b>50% reduction</b></li>
+            </ul>
+          </div>
+        </div>
+      `;
+    }
+    function renderSessionScreen() {
+      return `
+        <h2>Therapy Sessions</h2>
+        ${
+          role === "admin" ? `
+            <div class="feature-box">
+              <h3>Create/Manage Sessions</h3>
+              <button onclick="alert('Session Created')">Add Session</button>
+              <button onclick="alert('Therapist Assigned')">Assign Therapist</button>
+            </div>
+          `
+          : `
+            <div class="feature-box">
+              <h3>Book a Session</h3>
+              <label>Date: <input type="date" /></label><br><br>
+              <label>Therapist: 
+                <select>
+                  <option selected>Dr. Smith</option>
+                  <option>Dr. Patel</option>
+                </select>
+              </label><br><br>
+              <button onclick="alert('Session Booked!')">Book Now</button>
+            </div>
+            <div class="feature-box">
+              <h3>Join Scheduled Session</h3>
+              <button onclick="alert('Joining Session...')">Join</button>
+            </div>
+          `
+        }
+      `;
+    }
+    function renderGroupScreen() {
+      return `
+        <h2>Support Groups & Forums</h2>
+        <div class="feature-box">
+          <h3>Active Groups</h3>
+          <ul>
+            <li>Anxiety Support</li>
+            <li>Study Stress Group</li>
+          </ul>
+          <button onclick="alert('Request Sent to Join Group')">Join Group</button>
+        </div>
+        <div class="feature-box">
+          <h3>Forum Thread</h3>
+          <input type="text" placeholder="Type message..." style="width:80%;padding:8px;border-radius:7px;border:1px solid #aaa;">
+          <button onclick="alert('Message Posted!')">Post</button>
+        </div>
+      `;
+    }
+    function renderResourceScreen() {
+      return `
+        <h2>Resource Library</h2>
+        <div class="feature-box">
+          <h3>Articles</h3>
+          <ul>
+            <li><a href="#">10 tips for better mental well-being</a></li>
+            <li><a href="#">Guided relaxation audio</a></li>
+          </ul>
+        </div>
+        <div class="feature-box">
+          <h3>Self-Assessments</h3>
+          <ul>
+            <li><a href="#">Mood tracker</a></li>
+            <li><a href="#">Stress test</a></li>
+          </ul>
+        </div>
+        <div class="feature-box">
+          <h3>Meditation & Wellness</h3>
+          <ul>
+            <li>Guided meditation video</li>
+            <li>Exercise guides</li>
+          </ul>
+        </div>
+      `;
+    }
+    renderLogin();
+    window.setRole = setRole; 
+    window.logout = logout;
+    window.setScreen = setScreen;
+    window.doLogin = doLogin;
+  </script>
+</body>
+</html>
+ 
